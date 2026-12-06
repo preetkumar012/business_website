@@ -36,7 +36,8 @@
   --radius-lg: var(--radius);
 }
 
-:root {
+:root,
+:root.dark {
   color-scheme: dark;
   --radius: 0.35rem;
   --font-body: "DM Sans", sans-serif;
@@ -66,6 +67,35 @@
   --coral: oklch(0.76 0.16 42);
   --line-subtle: color-mix(in oklch, var(--foreground) 13%, transparent);
   --surface-raised: color-mix(in oklch, var(--background) 78%, var(--foreground));
+}
+
+:root.light {
+  color-scheme: light;
+  --background: oklch(0.98 0.006 255);
+  --foreground: oklch(0.18 0.02 260);
+  --card: oklch(0.995 0.003 255);
+  --card-foreground: oklch(0.18 0.02 260);
+  --popover: oklch(0.995 0.003 255);
+  --popover-foreground: oklch(0.18 0.02 260);
+  --primary: oklch(0.5 0.2 258);
+  --primary-foreground: oklch(0.99 0.004 250);
+  --secondary: oklch(0.93 0.012 255);
+  --secondary-foreground: oklch(0.24 0.02 260);
+  --muted: oklch(0.94 0.01 255);
+  --muted-foreground: oklch(0.45 0.02 258);
+  --accent: oklch(0.92 0.025 258);
+  --accent-foreground: oklch(0.2 0.02 260);
+  --destructive: oklch(0.54 0.22 26);
+  --destructive-foreground: oklch(0.98 0.006 250);
+  --border: oklch(0.85 0.014 258);
+  --input: oklch(0.86 0.014 258);
+  --ring: oklch(0.5 0.2 258);
+  --cobalt: oklch(0.5 0.2 258);
+  --violet: oklch(0.53 0.19 298);
+  --mint: oklch(0.48 0.13 176);
+  --coral: oklch(0.58 0.16 42);
+  --line-subtle: color-mix(in oklch, var(--foreground) 12%, transparent);
+  --surface-raised: color-mix(in oklch, var(--background) 92%, var(--foreground));
 }
 
 * {
@@ -1443,6 +1473,603 @@ button {
   }
 }
 
+/* Header actions & theme toggle */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--card) 75%, transparent);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--primary);
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+
+.mobile-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 15px;
+}
+
+/* Hero tech visuals, video background & kinetic animations */
+.hero {
+  overflow: hidden;
+}
+
+.hero-media-backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-video-layer {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  filter: saturate(1.1) contrast(1.05);
+}
+
+:root.light .hero-video-layer {
+  opacity: 0.16;
+}
+
+.hero-tech-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 68% 42%, black 15%, transparent 72%);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(72px);
+  opacity: 0.35;
+  animation: orb-drift 14s ease-in-out infinite alternate;
+}
+
+.hero-orb-primary {
+  top: 8%;
+  right: 12%;
+  width: 340px;
+  height: 340px;
+  background: color-mix(in oklch, var(--primary) 55%, transparent);
+}
+
+.hero-orb-violet {
+  bottom: 10%;
+  right: 28%;
+  width: 260px;
+  height: 260px;
+  background: color-mix(in oklch, var(--violet) 45%, transparent);
+  animation-delay: -5s;
+}
+
+:root.light .hero-orb {
+  opacity: 0.2;
+}
+
+.hero h1 {
+  animation: hero-rise 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.eyebrow {
+  animation: hero-rise 550ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes orb-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-24px, 18px, 0) scale(1.08);
+  }
+}
+
+/* Subtle 3D perspective card interactions */
+.card-3d-surface {
+  transform-style: preserve-3d;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 260ms ease;
+}
+
+.card-3d-surface:hover {
+  transform: perspective(900px) translateY(-4px) rotateX(1.5deg) rotateY(-1.2deg);
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+  box-shadow: 0 18px 42px -24px color-mix(in oklch, var(--primary) 42%, transparent);
+}
+
+/* Staggered reveal delays */
+[data-reveal-delay="1"] {
+  transition-delay: 70ms;
+}
+[data-reveal-delay="2"] {
+  transition-delay: 140ms;
+}
+[data-reveal-delay="3"] {
+  transition-delay: 210ms;
+}
+[data-reveal-delay="4"] {
+  transition-delay: 280ms;
+}
+
+/* Mission & Vision */
+.mission-vision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 56px;
+}
+
+.mission-card {
+  position: relative;
+  padding: 32px;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--card) 82%, transparent);
+}
+
+.mission-card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mission-card h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-headline);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.mission-card p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* Portfolio filterable showcase */
+.portfolio-showcase {
+  margin-top: 72px;
+  padding-top: 56px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.portfolio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.portfolio-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.portfolio-filter-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.portfolio-filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.portfolio-filter-btn.is-active {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 16%, transparent);
+  color: var(--foreground);
+}
+
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.portfolio-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+}
+
+.portfolio-card-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--muted);
+}
+
+.portfolio-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 550ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+.portfolio-card:hover .portfolio-card-media img {
+  transform: scale(1.04);
+}
+
+.portfolio-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.portfolio-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.portfolio-card-category {
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.portfolio-card-body h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-headline);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.portfolio-card-body p {
+  margin: 0 0 18px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.portfolio-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+/* Testimonials Carousel */
+.testimonial-carousel-wrap {
+  position: relative;
+  margin-top: 32px;
+  padding: 0 42px;
+}
+
+.testimonial-card {
+  display: flex;
+  height: 100%;
+  min-height: 220px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--card) 82%, transparent);
+}
+
+.testimonial-card blockquote {
+  margin: 0 0 20px;
+  color: var(--foreground);
+  font-family: var(--font-headline);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.testimonial-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.testimonial-author {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.testimonial-context {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+/* Team & Service Locations */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--card) 80%, transparent);
+}
+
+.team-avatar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--primary) 45%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-family: var(--font-headline);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.team-card h3 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.team-role {
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.locations-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--line-subtle);
+  border-left: 1px solid var(--line-subtle);
+}
+
+.location-card {
+  padding: 26px 22px;
+  border-right: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.location-card:hover {
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+}
+
+.location-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--mint);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.location-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-headline);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.location-card p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* Contact layout & form */
+.contact-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.contact-meta-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.contact-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.contact-meta-item svg {
+  color: var(--mint);
+  flex-shrink: 0;
+}
+
+.contact-form-panel {
+  padding: 32px;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  box-shadow: 0 24px 60px -36px color-mix(in oklch, var(--background) 80%, transparent);
+}
+
+.contact-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.contact-form-full {
+  grid-column: 1 / -1;
+}
+
+.contact-field-error {
+  margin-top: 6px;
+  color: var(--destructive);
+  font-size: 12px;
+}
+
+/* Floating WhatsApp button */
+.whatsapp-fab-wrap {
+  position: fixed;
+  z-index: 60;
+  right: 24px;
+  bottom: 24px;
+}
+
+.whatsapp-fab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid oklch(0.66 0.18 148 / 0.6);
+  border-radius: 999px;
+  background: oklch(0.54 0.17 148);
+  color: oklch(0.99 0.005 148);
+  font-family: var(--font-headline);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 14px 32px -12px oklch(0.54 0.17 148 / 0.65);
+  transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+}
+
+.whatsapp-fab:hover {
+  background: oklch(0.5 0.18 148);
+  box-shadow: 0 18px 36px -10px oklch(0.54 0.17 148 / 0.8);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1100px) {
+  .locations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 860px) {
+  .mission-vision-grid,
+  .portfolio-grid,
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .locations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .mission-vision-grid,
+  .portfolio-grid,
+  .team-grid,
+  .locations-grid,
+  .contact-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .testimonial-carousel-wrap {
+    padding: 0 12px;
+  }
+
+  .contact-form-panel {
+    padding: 22px;
+  }
+
+  .whatsapp-fab-wrap {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .whatsapp-fab span {
+    display: none;
+  }
+
+  .whatsapp-fab {
+    width: 50px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1456,5 +2083,14 @@ button {
   [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+
+  .card-3d-surface:hover {
+    transform: none;
+  }
+
+  .hero-video-layer,
+  .hero-orb {
+    display: none;
   }
 }

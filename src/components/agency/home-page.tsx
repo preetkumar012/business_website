@@ -4,24 +4,32 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Brush,
   Check,
   ChevronDown,
   Clapperboard,
   Code2,
-  Layers3,
+  Compass,
   Menu,
   Megaphone,
-  MoveUpRight,
+  Moon,
   Palette,
-  ShieldCheck,
+  Sun,
+  Target,
   Workflow,
   X,
   type LucideIcon,
 } from "lucide-react";
 
+import { ContactSection } from "@/components/agency/contact-form";
+import { PortfolioSection } from "@/components/agency/portfolio-section";
+import { ServiceLocationsSection, TeamSection } from "@/components/agency/team-locations-section";
+import { TestimonialsSection } from "@/components/agency/testimonials-section";
+import { FloatingWhatsAppButton } from "@/components/agency/whatsapp-button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { agencyConfig, buildWhatsAppUrl } from "@/lib/agency-config";
+import { missionAndVision, whyChooseUsItems } from "@/lib/agency-data";
+import { useTheme } from "@/lib/theme";
 
 type ServiceGroup = {
   name: string;
@@ -35,7 +43,8 @@ const serviceGroups: ServiceGroup[] = [
   {
     name: "Branding & creative design",
     count: 9,
-    description: "Distinctive identities and creative systems built to make your business recognizable.",
+    description:
+      "Distinctive identities and creative systems built to make your business recognizable.",
     icon: Palette,
     examples: ["Brand identity", "Logo design", "Packaging", "Social graphics"],
   },
@@ -63,26 +72,19 @@ const serviceGroups: ServiceGroup[] = [
   {
     name: "Website & app development",
     count: 10,
-    description: "Accessible, responsive digital products made for customers and the teams behind them.",
+    description:
+      "Accessible, responsive digital products made for customers and the teams behind them.",
     icon: Code2,
     examples: ["Websites", "E-commerce", "Web apps", "Mobile apps"],
   },
   {
     name: "Software, CRM & technology",
     count: 10,
-    description: "Custom systems and automation that connect the moving parts of your operation.",
+    description:
+      "Custom systems and automation that connect the moving parts of your operation.",
     icon: Workflow,
     examples: ["Custom software", "CRM", "Automation", "Integrations"],
   },
-];
-
-const values = [
-  ["01", "End-to-end thinking", "One joined-up team from early direction through design, build and launch."],
-  ["02", "Experienced delivery", "Clear milestones and considered technical choices keep work moving."],
-  ["03", "Design with purpose", "Every interaction earns its place and supports a meaningful user goal."],
-  ["04", "Modern foundations", "We choose dependable tools to fit the problem—not technology for its own sake."],
-  ["05", "Open communication", "You see decisions, progress and trade-offs as they happen."],
-  ["06", "Support beyond launch", "We can stay involved as your product, team and needs evolve."],
 ];
 
 const technologies = [
@@ -111,40 +113,63 @@ const processSteps = [
 ];
 
 const pricingPackages = [
-  ["A clear first step", "Starter", "A focused digital foundation for a new idea, service or small team."],
-  ["Room to grow", "Professional", "A considered multi-page experience with a more tailored set of needs."],
-  ["Built around the business", "Business", "Connected design and technology for established workflows and teams."],
-  ["Designed from the ground up", "Enterprise / Custom", "A bespoke engagement shaped around scale, complexity and stakeholders."],
+  [
+    "A clear first step",
+    "Starter",
+    "A focused digital foundation for a new idea, service or small team.",
+  ],
+  [
+    "Room to grow",
+    "Professional",
+    "A considered multi-page experience with a more tailored set of needs.",
+  ],
+  [
+    "Built around the business",
+    "Business",
+    "Connected design and technology for established workflows and teams.",
+  ],
+  [
+    "Designed from the ground up",
+    "Enterprise / Custom",
+    "A bespoke engagement shaped around scale, complexity and stakeholders.",
+  ],
 ];
 
 const faqs = [
   {
     question: "How do we start a project?",
-    answer: "Share what you are trying to achieve, the people it is for and anything already in motion. We will clarify the scope together before recommending a path.",
+    answer:
+      "Share what you are trying to achieve, the people it is for and anything already in motion. We will clarify the scope together before recommending a path.",
   },
   {
     question: "How much does a website cost?",
-    answer: "The right budget depends on the scope, content, integrations and delivery needs. We provide a clear, tailored estimate after understanding the work—there are no one-size-fits-all promises here.",
+    answer:
+      "The right budget depends on the scope, content, integrations and delivery needs. We provide a clear, tailored estimate after understanding the work—there are no one-size-fits-all promises here.",
   },
   {
     question: "How long does development take?",
-    answer: "Timing follows the agreed scope, review cadence and any third-party dependencies. We map milestones during planning and keep the schedule visible as work progresses.",
+    answer:
+      "Timing follows the agreed scope, review cadence and any third-party dependencies. We map milestones during planning and keep the schedule visible as work progresses.",
   },
   {
     question: "Do you provide maintenance?",
-    answer: "Yes. Ongoing support can be discussed around the product, its technical stack and the level of care your team needs after launch.",
+    answer:
+      "Yes. Ongoing support can be discussed around the product, its technical stack and the level of care your team needs after launch.",
   },
   {
     question: "Can you build custom applications?",
-    answer: "Yes. We work across websites, web applications, mobile experiences, internal tools, CRM workflows and custom software.",
+    answer:
+      "Yes. We work across websites, web applications, mobile experiences, internal tools, CRM workflows and custom software.",
   },
   {
     question: "Do you work with international clients?",
-    answer: "Yes. We can collaborate remotely with teams in different regions, with meeting times and communication agreed around the project.",
+    answer:
+      "Yes. We can collaborate remotely with teams in different regions, with meeting times and communication agreed around the project.",
   },
   {
     question: "What payment methods are supported?",
-    answer: "Payment terms and available methods are confirmed in the proposal before work begins, so expectations are clear on both sides.",
+    answer:
+      "Payment terms and available methods are confirmed in the proposal before work begins, so expectations are clear on both sides.",
   },
 ];
 
@@ -158,13 +183,21 @@ const primaryNavigation = [
   ["About", "#about"],
   ["Work", "#work"],
   ["Pricing", "#pricing"],
+  ["Team", "#team"],
   ["Insights", "#insights"],
 ];
+
+function dispatchContactIntent(detail?: { service?: string; budget?: string }) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("northstar:contact", { detail }));
+}
 
 function BrandLockup() {
   return (
     <a className="brand-lockup" href="#top" aria-label="Northstar Digital home">
-      <span className="brand-mark" aria-hidden="true">N</span>
+      <span className="brand-mark" aria-hidden="true">
+        N
+      </span>
       <span className="brand-name">
         Northstar
         <span className="brand-caption">Digital studio</span>
@@ -176,6 +209,7 @@ function BrandLockup() {
 function AgencyHeader() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   const closeMenus = () => {
     setServicesOpen(false);
@@ -188,7 +222,9 @@ function AgencyHeader() {
         <BrandLockup />
         <nav className="desktop-navigation" aria-label="Main navigation">
           {primaryNavigation.slice(0, 1).map(([label, href]) => (
-            <a className="nav-link" href={href} key={label}>{label}</a>
+            <a className="nav-link" href={href} key={label}>
+              {label}
+            </a>
           ))}
           <div className="services-menu-wrap">
             <Button
@@ -203,10 +239,14 @@ function AgencyHeader() {
             <div id="services-mega-menu" className={`mega-menu${servicesOpen ? " is-open" : ""}`}>
               {serviceGroups.map((group) => (
                 <div key={group.name}>
-                  <a className="mega-category-title" href="#services" onClick={closeMenus}>{group.name}</a>
+                  <a className="mega-category-title" href="#services" onClick={closeMenus}>
+                    {group.name}
+                  </a>
                   <div className="mega-service-list">
                     {group.examples.slice(0, 3).map((service) => (
-                      <a href="#services" key={service} onClick={closeMenus}>{service}</a>
+                      <a href="#services" key={service} onClick={closeMenus}>
+                        {service}
+                      </a>
                     ))}
                   </div>
                 </div>
@@ -214,38 +254,112 @@ function AgencyHeader() {
             </div>
           </div>
           {primaryNavigation.slice(1).map(([label, href]) => (
-            <a className="nav-link" href={href} key={label}>{label}</a>
+            <a className="nav-link" href={href} key={label}>
+              {label}
+            </a>
           ))}
         </nav>
-        <Button asChild className="button-primary header-cta" size="sm">
-          <a href="#contact">Let’s talk <ArrowUpRight aria-hidden="true" size={15} /></a>
-        </Button>
-        <Button
-          className="mobile-menu-trigger"
-          variant="ghost"
-          size="icon"
-          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </Button>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? (
+              <Sun aria-hidden="true" size={16} />
+            ) : (
+              <Moon aria-hidden="true" size={16} />
+            )}
+          </button>
+          <Button asChild className="button-primary header-cta" size="sm">
+            <a
+              href="#contact"
+              onClick={(event) => {
+                event.preventDefault();
+                dispatchContactIntent();
+              }}
+            >
+              Let’s talk <ArrowUpRight aria-hidden="true" size={15} />
+            </a>
+          </Button>
+          <Button
+            className="mobile-menu-trigger"
+            variant="ghost"
+            size="icon"
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </Button>
+        </div>
       </div>
+
       {mobileOpen ? (
         <nav className="mobile-navigation" aria-label="Mobile navigation">
-          <a href="#about" onClick={closeMenus}>About</a>
-          <a href="#services" onClick={closeMenus}>Services</a>
+          <a href="#about" onClick={closeMenus}>
+            About
+          </a>
+          <a href="#mission-vision" onClick={closeMenus}>
+            Mission &amp; Vision
+          </a>
+          <a href="#services" onClick={closeMenus}>
+            Services
+          </a>
           <div className="mobile-service-heading">Explore by discipline</div>
           <div className="mobile-service-links">
             {serviceGroups.map((group) => (
-              <a href="#services" key={group.name} onClick={closeMenus}>{group.name}</a>
+              <a href="#services" key={group.name} onClick={closeMenus}>
+                {group.name}
+              </a>
             ))}
           </div>
-          <a href="#work" onClick={closeMenus}>Portfolio</a>
-          <a href="#pricing" onClick={closeMenus}>Pricing</a>
-          <a href="#process" onClick={closeMenus}>Our process</a>
-          <a href="#insights" onClick={closeMenus}>Insights</a>
-          <a href="#contact" onClick={closeMenus}>Contact</a>
+          <a href="#work" onClick={closeMenus}>
+            Portfolio
+          </a>
+          <a href="#pricing" onClick={closeMenus}>
+            Pricing
+          </a>
+          <a href="#process" onClick={closeMenus}>
+            Our process
+          </a>
+          <a href="#team" onClick={closeMenus}>
+            Team
+          </a>
+          <a href="#locations" onClick={closeMenus}>
+            Locations
+          </a>
+          <a href="#insights" onClick={closeMenus}>
+            Insights
+          </a>
+          <a
+            href="#contact"
+            onClick={(event) => {
+              event.preventDefault();
+              closeMenus();
+              dispatchContactIntent();
+            }}
+          >
+            Contact
+          </a>
+          <div className="mobile-theme-row">
+            <span>Theme ({theme === "dark" ? "Dark" : "Light"})</span>
+            <button
+              type="button"
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            >
+              {theme === "dark" ? (
+                <Sun aria-hidden="true" size={16} />
+              ) : (
+                <Moon aria-hidden="true" size={16} />
+              )}
+            </button>
+          </div>
         </nav>
       ) : null}
     </header>
@@ -277,23 +391,36 @@ function AgencyFooter() {
         <div className="footer-main">
           <div className="footer-about">
             <BrandLockup />
-            <p>Design, technology and strategy for businesses ready to move forward—one thoughtful step at a time.</p>
+            <p>
+              Design, technology and strategy for businesses ready to move forward—one thoughtful
+              step at a time.
+            </p>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Serving Delhi, Noida, Gurugram, Ghaziabad &amp; Greater Noida.
+            </p>
           </div>
           <div className="footer-column">
             <h3>Explore</h3>
             <nav aria-label="Footer navigation">
               <a href="#about">About us</a>
+              <a href="#mission-vision">Mission &amp; Vision</a>
               <a href="#services">Services</a>
               <a href="#work">Our work</a>
               <a href="#process">Our process</a>
               <a href="#pricing">Pricing approach</a>
+              <a href="#team">Meet our team</a>
+              <a href="#locations">Service locations</a>
               <a href="#insights">Insights</a>
             </nav>
           </div>
           <div className="footer-column">
             <h3>What we do</h3>
             <nav aria-label="Service categories">
-              {serviceGroups.map((group) => <a href="#services" key={group.name}>{group.name}</a>)}
+              {serviceGroups.map((group) => (
+                <a href="#services" key={group.name}>
+                  {group.name}
+                </a>
+              ))}
             </nav>
           </div>
           <div className="footer-column">
@@ -302,6 +429,10 @@ function AgencyFooter() {
               <a href="#contact">Start a project</a>
               <a href="#faq">Frequently asked questions</a>
               <a href="#contact">Get a quote</a>
+              <a href={buildWhatsAppUrl()} target="_blank" rel="noopener noreferrer">
+                WhatsApp inquiry
+              </a>
+              <a href={`mailto:${agencyConfig.contactEmail}`}>Email studio</a>
             </nav>
           </div>
         </div>
@@ -310,6 +441,7 @@ function AgencyFooter() {
           <div className="footer-legal">
             <a href="#contact">Privacy</a>
             <a href="#contact">Terms</a>
+            <a href="#top">Back to top</a>
           </div>
         </div>
       </div>
@@ -318,6 +450,8 @@ function AgencyFooter() {
 }
 
 export function HomePage() {
+  const [videoFailed, setVideoFailed] = useState(false);
+
   useEffect(() => {
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (!("IntersectionObserver" in window)) {
@@ -344,34 +478,104 @@ export function HomePage() {
       <AgencyHeader />
       <main>
         <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-media-backdrop" aria-hidden="true">
+            {agencyConfig.heroVideoUrl && !videoFailed ? (
+              <video
+                className="hero-video-layer"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster="/images/northstar-hero.png"
+                onError={() => setVideoFailed(true)}
+              >
+                <source src={agencyConfig.heroVideoUrl} type="video/mp4" />
+              </video>
+            ) : null}
+            <div className="hero-tech-grid" />
+            <div className="hero-orb hero-orb-primary" />
+            <div className="hero-orb hero-orb-violet" />
+          </div>
+
           <div className="hero-inner">
-            <span className="eyebrow"><span className="eyebrow-mark" /> Your complete digital growth partner</span>
-            <h1 id="hero-title">We build digital experiences that move <span>businesses forward.</span></h1>
-            <p className="hero-copy">From thoughtful brand design and high-performing websites to powerful applications and business software, we turn ideas into useful digital experiences.</p>
+            <span className="eyebrow">
+              <span className="eyebrow-mark" /> Your complete digital growth partner
+            </span>
+            <h1 id="hero-title">
+              We build digital experiences that move <span>businesses forward.</span>
+            </h1>
+            <p className="hero-copy">
+              From thoughtful brand design and high-performing websites to powerful applications and
+              business software, we turn ideas into useful digital experiences.
+            </p>
             <div className="hero-actions">
               <Button asChild className="button-primary" size="lg">
-                <a href="#contact">Start a project <ArrowUpRight aria-hidden="true" /></a>
+                <a
+                  href="#contact"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    dispatchContactIntent();
+                  }}
+                >
+                  Start a project <ArrowUpRight aria-hidden="true" />
+                </a>
               </Button>
               <Button asChild className="button-secondary" size="lg" variant="outline">
-                <a href="#work">Explore our work <ArrowRight aria-hidden="true" /></a>
+                <a href="#work">
+                  Explore our work <ArrowRight aria-hidden="true" />
+                </a>
               </Button>
             </div>
             <div className="hero-signal" aria-label="How we help">
-              <span>Strategy</span><span>Design</span><span>Technology</span><span>Growth</span>
+              <span>Strategy</span>
+              <span>Design</span>
+              <span>Technology</span>
+              <span>Growth</span>
             </div>
           </div>
-          <div className="hero-note"><ArrowDown aria-hidden="true" size={14} /> Scroll to explore</div>
+          <div className="hero-note">
+            <ArrowDown aria-hidden="true" size={14} /> Scroll to explore
+          </div>
         </section>
 
         <section className="section intro-section" id="about">
-          <div className="section-inner intro-grid" data-reveal>
-            <div className="intro-aside">
-              <strong>From ideas to digital reality</strong>
-              One partner across the parts that matter.
+          <div className="section-inner">
+            <div className="intro-grid" data-reveal>
+              <div className="intro-aside">
+                <strong>From ideas to digital reality</strong>
+                One partner across the parts that matter.
+              </div>
+              <div>
+                <SectionHeading kicker="A little about us">
+                  More than an agency. <em>Your digital growth partner.</em>
+                </SectionHeading>
+                <p className="intro-copy">
+                  We bring design, technology, strategy and creativity into one connected practice.
+                  The result is a clearer path from the first idea to a digital product your
+                  customers can use and your business can grow with.
+                </p>
+              </div>
             </div>
-            <div>
-              <SectionHeading kicker="A little about us">More than an agency. <em>Your digital growth partner.</em></SectionHeading>
-              <p className="intro-copy">We bring design, technology, strategy and creativity into one connected practice. The result is a clearer path from the first idea to a digital product your customers can use and your business can grow with.</p>
+
+            <div className="mission-vision-grid" id="mission-vision">
+              <article className="mission-card card-3d-surface" data-reveal data-reveal-delay="1">
+                <div className="mission-card-kicker">
+                  <Target aria-hidden="true" size={15} />
+                  <span>{missionAndVision.mission.kicker}</span>
+                </div>
+                <h3>{missionAndVision.mission.title}</h3>
+                <p>{missionAndVision.mission.description}</p>
+              </article>
+
+              <article className="mission-card card-3d-surface" data-reveal data-reveal-delay="2">
+                <div className="mission-card-kicker">
+                  <Compass aria-hidden="true" size={15} />
+                  <span>{missionAndVision.vision.kicker}</span>
+                </div>
+                <h3>{missionAndVision.vision.title}</h3>
+                <p>{missionAndVision.vision.description}</p>
+              </article>
             </div>
           </div>
         </section>
@@ -379,24 +583,42 @@ export function HomePage() {
         <section className="section" id="services">
           <div className="section-inner">
             <div className="section-heading-row" data-reveal>
-              <SectionHeading kicker="One joined-up team" description="Bring us a single challenge or a bigger digital ambition. We can help connect the pieces.">Everything your business needs to go <em>digital.</em></SectionHeading>
+              <SectionHeading
+                kicker="One joined-up team"
+                description="Bring us a single challenge or a bigger digital ambition. We can help connect the pieces."
+              >
+                Everything your business needs to go <em>digital.</em>
+              </SectionHeading>
               <Button asChild className="button-link" variant="link">
-                <a href="#contact">Explore services <ArrowUpRight aria-hidden="true" /></a>
+                <a href="#contact">
+                  Explore services <ArrowUpRight aria-hidden="true" />
+                </a>
               </Button>
             </div>
             <div className="service-grid">
               {serviceGroups.map((group, index) => {
                 const Icon = group.icon;
                 return (
-                  <article className="service-item" data-reveal key={group.name}>
+                  <article className="service-item card-3d-surface" data-reveal key={group.name}>
                     <div className="service-topline">
                       <span>0{index + 1} / 06</span>
                       <span>{group.count} capabilities</span>
                     </div>
-                    <div className="service-icon"><Icon aria-hidden="true" size={20} strokeWidth={1.6} /></div>
+                    <div className="service-icon">
+                      <Icon aria-hidden="true" size={20} strokeWidth={1.6} />
+                    </div>
                     <h3>{group.name}</h3>
                     <p>{group.description}</p>
-                    <a className="service-link" href="#contact">Explore services <ArrowRight aria-hidden="true" size={14} /></a>
+                    <a
+                      className="service-link"
+                      href="#contact"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        dispatchContactIntent({ service: group.name });
+                      }}
+                    >
+                      Explore services <ArrowRight aria-hidden="true" size={14} />
+                    </a>
                   </article>
                 );
               })}
@@ -404,43 +626,26 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="section" id="work">
-          <div className="section-inner">
-            <div className="section-heading-row" data-reveal>
-              <SectionHeading kicker="Selected concepts" description="A glimpse of the kinds of digital worlds we like to make—clearly marked concept work, not client engagements.">Ideas, given a <em>digital form.</em></SectionHeading>
-              <Button asChild className="button-link" variant="link">
-                <a href="#contact">Discuss a project <ArrowUpRight aria-hidden="true" /></a>
-              </Button>
-            </div>
-            <div className="work-layout" data-reveal>
-              <div className="work-image-frame">
-                <img src="/images/northstar-hero.png" alt="Self-initiated concept showcase of web, dashboard and commerce interfaces across desktop and mobile screens" loading="lazy" />
-                <span className="concept-stamp">Self-initiated concept</span>
-              </div>
-              <div className="work-copy">
-                <span className="work-category">Digital product / Interface exploration</span>
-                <h3>One visual system. Many ways to move.</h3>
-                <p>A concept study exploring how a coherent design language can flex across an editorial destination, an operational dashboard and a commerce experience.</p>
-                <div className="work-tags" aria-label="Tools represented in this concept">
-                  <span>Product design</span><span>Responsive web</span><span>Design systems</span>
-                </div>
-                <p className="work-footnote">This is a studio concept, not a commissioned client case study.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PortfolioSection onDiscussProject={(category) => dispatchContactIntent({ service: category })} />
 
         <section className="section" id="why">
           <div className="section-inner">
             <div className="section-heading-row" data-reveal>
-              <SectionHeading kicker="Why work with us">Good work comes from <em>clear thinking.</em></SectionHeading>
-              <p className="section-intro">Creative ambition matters. So does a dependable way to get from idea to launch.</p>
+              <SectionHeading kicker="Why choose us">
+                Good work comes from <em>clear thinking.</em>
+              </SectionHeading>
+              <p className="section-intro">
+                Creative ambition matters. So does a dependable way to get from idea to launch.
+              </p>
             </div>
             <div className="value-grid">
-              {values.map(([number, title, description]) => (
+              {whyChooseUsItems.map(([number, title, description]) => (
                 <article className="value-item" data-reveal key={number}>
                   <span>{number}</span>
-                  <div><h3>{title}</h3><p>{description}</p></div>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -449,13 +654,24 @@ export function HomePage() {
 
         <section className="section" id="technology">
           <div className="section-inner" data-reveal>
-            <SectionHeading kicker="Tools, chosen with intent">The right tools for <em>the right work.</em></SectionHeading>
-            <p className="section-intro">A selection of technologies and platforms we work with. No logos imply endorsement or certification.</p>
+            <SectionHeading kicker="Tools, chosen with intent">
+              The right tools for <em>the right work.</em>
+            </SectionHeading>
+            <p className="section-intro">
+              A selection of technologies and platforms we work with. No logos imply endorsement or
+              certification.
+            </p>
           </div>
           <div className="tech-band" aria-label="Technologies used across our work">
             <div className="tech-track">
               {[...technologies, ...technologies].map((technology, index) => (
-                <span className="tech-wordmark" aria-hidden={index >= technologies.length} key={`${technology}-${index}`}>{technology}</span>
+                <span
+                  className="tech-wordmark"
+                  aria-hidden={index >= technologies.length}
+                  key={`${technology}-${index}`}
+                >
+                  {technology}
+                </span>
               ))}
             </div>
           </div>
@@ -464,55 +680,76 @@ export function HomePage() {
         <section className="section" id="process">
           <div className="section-inner">
             <div data-reveal>
-              <SectionHeading kicker="A clear path, together">From first conversation to <em>what’s next.</em></SectionHeading>
-              <p className="section-intro">A flexible process with enough structure to keep the work clear and enough room to make it better.</p>
+              <SectionHeading kicker="A clear path, together">
+                From first conversation to <em>what’s next.</em>
+              </SectionHeading>
+              <p className="section-intro">
+                A flexible process with enough structure to keep the work clear and enough room to
+                make it better.
+              </p>
             </div>
             <div className="process-list">
               {processSteps.map(([number, title, description]) => (
                 <article className="process-step" data-reveal key={number}>
-                  <span>{number}</span><h3>{title}</h3><p>{description}</p>
+                  <span>{number}</span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
+
+        <TeamSection />
 
         <section className="section" id="pricing">
           <div className="section-inner">
             <div className="section-heading-row" data-reveal>
-              <SectionHeading kicker="A straightforward start">Clear scope before <em>any numbers.</em></SectionHeading>
+              <SectionHeading kicker="A straightforward start">
+                Clear scope before <em>any numbers.</em>
+              </SectionHeading>
               <Button asChild className="button-link" variant="link">
-                <a href="#contact">Talk through your brief <ArrowUpRight aria-hidden="true" /></a>
+                <a
+                  href="#contact"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    dispatchContactIntent();
+                  }}
+                >
+                  Talk through your brief <ArrowUpRight aria-hidden="true" />
+                </a>
               </Button>
             </div>
             <div className="pricing-grid">
               {pricingPackages.map(([caption, name, description]) => (
-                <article className="pricing-item" data-reveal key={name}>
-                  <span>{caption}</span><h3>{name}</h3><p>{description}</p>
+                <article className="pricing-item card-3d-surface" data-reveal key={name}>
+                  <span>{caption}</span>
+                  <h3>{name}</h3>
+                  <p>{description}</p>
                 </article>
               ))}
             </div>
-            <p className="pricing-note"><Check aria-hidden="true" size={16} /> Every engagement is scoped to the work. We share a tailored estimate and clear assumptions before anything begins.</p>
+            <p className="pricing-note">
+              <Check aria-hidden="true" size={16} /> Every engagement is scoped to the work. We share
+              a tailored estimate and clear assumptions before anything begins.
+            </p>
           </div>
         </section>
 
-        <section className="section" id="testimonials">
-          <div className="section-inner">
-            <div className="section-heading-row" data-reveal>
-              <SectionHeading kicker="Client perspectives">Real voices, <em>when they’re ready.</em></SectionHeading>
-            </div>
-            <div className="testimonial-empty" data-reveal>
-              <blockquote>“The best proof is work our clients are happy to put their name beside.”</blockquote>
-              <p>Customer testimonials have not been added yet. We will only publish feedback shared and approved by real clients.</p>
-            </div>
-          </div>
-        </section>
+        <ServiceLocationsSection />
+
+        <TestimonialsSection />
 
         <section className="section" id="faq">
           <div className="section-inner faq-layout">
             <div data-reveal>
-              <SectionHeading kicker="A few useful answers">Good questions, <em>straight answers.</em></SectionHeading>
-              <p className="section-intro">If you are weighing up a project, start here. We can work through the details together.</p>
+              <SectionHeading kicker="A few useful answers">
+                Good questions, <em>straight answers.</em>
+              </SectionHeading>
+              <p className="section-intro">
+                If you are weighing up a project, start here. We can work through the details
+                together.
+              </p>
             </div>
             <Accordion className="faq-list" type="single" collapsible>
               {faqs.map((faq, index) => (
@@ -528,9 +765,19 @@ export function HomePage() {
         <section className="section" id="insights">
           <div className="section-inner">
             <div className="section-heading-row" data-reveal>
-              <SectionHeading kicker="Notes from the studio">Ideas worth <em>thinking through.</em></SectionHeading>
+              <SectionHeading kicker="Notes from the studio">
+                Ideas worth <em>thinking through.</em>
+              </SectionHeading>
               <Button asChild className="button-link" variant="link">
-                <a href="#contact">Explore insights <ArrowUpRight aria-hidden="true" /></a>
+                <a
+                  href="#contact"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    dispatchContactIntent();
+                  }}
+                >
+                  Explore insights <ArrowUpRight aria-hidden="true" />
+                </a>
               </Button>
             </div>
             <div className="insight-grid">
@@ -538,27 +785,26 @@ export function HomePage() {
                 <article className="insight-item" data-reveal key={title}>
                   <span>{category}</span>
                   <h3>{title}</h3>
-                  <a className="insight-link" href="#contact">Discuss this with us <ArrowRight aria-hidden="true" size={13} /></a>
+                  <a
+                    className="insight-link"
+                    href="#contact"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      dispatchContactIntent();
+                    }}
+                  >
+                    Discuss this with us <ArrowRight aria-hidden="true" size={13} />
+                  </a>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="contact-band" id="contact">
-          <div className="section-inner contact-inner" data-reveal>
-            <div>
-              <span className="section-kicker">A good place to begin</span>
-              <h2 className="section-heading">Have an idea? <em>Let’s make it happen.</em></h2>
-              <p className="section-intro">Tell us what you are planning. Let’s build something meaningful together.</p>
-            </div>
-            <Button className="button-primary" size="lg" onClick={() => window.dispatchEvent(new CustomEvent("northstar:contact"))}>
-              Start your project <MoveUpRight aria-hidden="true" />
-            </Button>
-          </div>
-        </section>
+        <ContactSection />
       </main>
       <AgencyFooter />
+      <FloatingWhatsAppButton />
     </div>
   );
 }
